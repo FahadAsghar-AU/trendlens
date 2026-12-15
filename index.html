@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TrendLens — Live Markets</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="navbar">
+    <a href="index.html" class="logo">Trend<span>Lens</span></a>
+    <nav class="nav-tabs" aria-label="Market categories">
+      <a href="index.html" data-category="home" class="active" aria-current="page">Home</a>
+      <a href="category.html?type=currencies" data-category="currencies">Currencies</a>
+      <a href="category.html?type=stocks" data-category="stocks">Stocks</a>
+      <a href="category.html?type=cryptos" data-category="cryptos">Cryptos</a>
+    </nav>
+    <div class="nav-right">
+      <button id="refresh-btn" class="btn-outline" onclick="loadHomePage(true)">Refresh Prices</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Live Market Tracker</h1>
+      <p>Real-time prices and historical trends for top Stocks, Currencies, and Cryptocurrencies.</p>
+    </section>
+
+    <!-- Stocks Section -->
+    <section class="market-section">
+      <div class="section-header">
+        <h2>Top Stocks</h2>
+        <a href="category.html?type=stocks" class="btn-primary">View All &rarr;</a>
+      </div>
+      <div id="stocks-grid" class="card-grid"></div>
+    </section>
+
+    <!-- Currencies Section -->
+    <section class="market-section">
+      <div class="section-header">
+        <h2>Top Currencies</h2>
+        <a href="category.html?type=currencies" class="btn-primary">View All &rarr;</a>
+      </div>
+      <div id="currencies-grid" class="card-grid"></div>
+    </section>
+
+    <!-- Cryptos Section -->
+    <section class="market-section">
+      <div class="section-header">
+        <h2>Top Cryptocurrencies</h2>
+        <a href="category.html?type=cryptos" class="btn-primary">View All &rarr;</a>
+      </div>
+      <div id="cryptos-grid" class="card-grid"></div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    loadHomePage(false);
+  </script>
+</body>
+</html>

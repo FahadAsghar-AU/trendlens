@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Category — TrendLens</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="navbar">
+    <a href="index.html" class="logo">Trend<span>Lens</span></a>
+    <nav class="nav-tabs" aria-label="Market categories">
+      <a href="index.html" data-category="home">Home</a>
+      <a href="category.html?type=currencies" data-category="currencies">Currencies</a>
+      <a href="category.html?type=stocks" data-category="stocks">Stocks</a>
+      <a href="category.html?type=cryptos" data-category="cryptos">Cryptos</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="section-header">
+      <h1 id="category-title">Loading...</h1>
+      <button class="btn-outline" onclick="loadCategoryPage(true)">Refresh Prices</button>
+    </div>
+
+    <div id="category-grid" class="card-grid list-grid"></div>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    loadCategoryPage(false);
+  </script>
+</body>
+</html>
