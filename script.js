@@ -177,29 +177,38 @@ function renderCards(containerId, items, type, prices) {
   container.innerHTML = items.map(item => {
     const change = type === "stocks" && prices ? getCachedStockChange(item.symbol) : null;
     const changeMarkup = change === null ? "" : `
-      <span class="card-change ${change > 0 ? "trend-up" : change < 0 ? "trend-down" : "trend-flat"}">
+      <span class="badge ${change > 0 ? "text-bg-success" : change < 0 ? "text-bg-danger" : "text-bg-secondary"}">
         ${change > 0 ? "▲" : change < 0 ? "▼" : "−"} ${change > 0 ? "+" : ""}${change.toFixed(2)}%
       </span>`;
 
+    const columnClass = containerId === "category-grid"
+      ? "col-12"
+      : "col-12 col-md-6 col-lg-4";
+    const cardLayoutClass = containerId === "category-grid"
+      ? "d-flex flex-md-row align-items-md-center"
+      : "h-100";
+
     return `
-      <a class="card" href="detail.html?symbol=${encodeURIComponent(item.symbol)}&type=${type}&name=${encodeURIComponent(item.name)}">
-        <div class="card-top">
-          <div>
-            <div class="card-symbol">${item.symbol}</div>
-            <div class="card-name">${item.name}</div>
+      <div class="${columnClass}">
+        <a class="card ${cardLayoutClass} text-decoration-none text-dark border shadow-sm" href="detail.html?symbol=${encodeURIComponent(item.symbol)}&type=${type}&name=${encodeURIComponent(item.name)}">
+          <div class="card-body d-flex flex-column flex-md-row align-items-md-center justify-content-md-between gap-3">
+            <div>
+              <div class="fw-bold fs-5">${item.symbol}</div>
+              <div class="text-secondary">${item.name}</div>
+              <span class="badge text-bg-light text-success text-uppercase mt-2">${type.slice(0, -1)}</span>
+            </div>
+            <div class="d-flex flex-column align-items-md-end gap-2 ms-md-auto">
+              <div class="fs-4 fw-bold text-success">${prices ? formatPrice(prices[item.symbol], type) : "Loading..."}</div>
+              ${changeMarkup}
+            </div>
           </div>
-          <span class="tag">${type.slice(0, -1)}</span>
-        </div>
-        <div class="card-market-data">
-          <div class="card-price">${prices ? formatPrice(prices[item.symbol], type) : "Loading..."}</div>
-          ${changeMarkup}
-        </div>
-      </a>`;
+        </a>
+      </div>`;
   }).join("");
 }
 
 function setActiveCategoryTab(type) {
-  document.querySelectorAll(".nav-tabs [data-category]").forEach(tab => {
+  document.querySelectorAll(".nav-pills [data-category]").forEach(tab => {
     const isActive = tab.dataset.category === type;
     tab.classList.toggle("active", isActive);
     if (isActive) tab.setAttribute("aria-current", "page");
@@ -316,11 +325,12 @@ function displayLivePrice(currentPrice, type) {
 
   if (oldestPrice) {
     const diffPercent = ((currentPrice - oldestPrice) / oldestPrice) * 100;
-    const isProfit = diffPercent >= 0;
+    const isProfit = diffPercent > 0;
+    const isFlat = diffPercent === 0;
     const badge = document.getElementById("trend-percent");
     const sign = isProfit ? "+" : "";
     badge.textContent = `${sign}${diffPercent.toFixed(2)}% (30D Trend)`;
-    badge.className = `trend-badge ${isProfit ? "trend-up" : "trend-down"}`;
+    badge.className = `badge my-2 ${isFlat ? "text-bg-secondary" : isProfit ? "text-bg-success" : "text-bg-danger"}`;
 
     if (chartInstance) {
       const ds = chartInstance.data.datasets[0];
