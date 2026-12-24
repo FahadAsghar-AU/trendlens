@@ -1,5 +1,5 @@
-const TWELVE_DATA_KEY = "9c3d5bca6ecb4a739805dd8c41bab123";
-const FINNHUB_KEY = "dcgk7q9r01qjuu3mc180dcgk7q9r01qjuu3mc18g";
+const TWELVE_DATA_KEY = "YOUR_TWELVE_DATA_API_KEY";
+const FINNHUB_KEY = "YOUR_FINNHUB_API_KEY";
 
 const PRICE_CACHE_MS = 30000;
 const CHART_CACHE_MS = 600000;
@@ -211,8 +211,7 @@ function setActiveCategoryTab(type) {
   document.querySelectorAll(".nav-pills [data-category]").forEach(tab => {
     const isActive = tab.dataset.category === type;
     tab.classList.toggle("active", isActive);
-    if (isActive) tab.setAttribute("aria-current", "page");
-    else tab.removeAttribute("aria-current");
+
   });
 }
 
@@ -238,6 +237,7 @@ async function loadHomePage(forceRefresh) {
     { type: "stocks", items: topStocks, grid: "stocks-grid" },
     { type: "currencies", items: topCurrencies, grid: "currencies-grid" },
     { type: "cryptos", items: topCryptos, grid: "cryptos-grid" }
+
   ];
 
   results.forEach((result, index) => {
@@ -362,12 +362,12 @@ async function updateLivePrice(symbol, type) {
     console.error("Error updating live price:", err);
   }
 }
-
+//check 10 min cache or fetch 30 daydata
 async function loadHistoricalChart(symbol, type) {
   try {
     const cacheKey = "mp_chart_" + symbol;
     const cachedRaw = localStorage.getItem(cacheKey);
-    let labels = [];
+    let labels = [];//dates
     let prices = [];
 
     if (cachedRaw) {
@@ -395,19 +395,19 @@ async function loadHistoricalChart(symbol, type) {
         const data = await res.json();
         const history = data.prices || [];
         labels = history.map(([timestamp]) => new Date(timestamp).toISOString().split("T")[0]);
-        prices = history.map(([, price]) => price);
+        prices = history.map(([, price]) => price);//,skip timeskamp
       }
 
       if (prices.length < 2) throw new Error("Insufficient historical data");
       localStorage.setItem(cacheKey, JSON.stringify({ labels, prices, time: Date.now() }));
     }
-
+    // handing data to chart.js
     oldestPrice = prices[0];
     const isProfit = prices[prices.length - 1] >= oldestPrice;
     const lineColor = isProfit ? "#16834a" : "#d14343";
 
     let cursorX = null;
-    const ctx = document.getElementById("trendChart").getContext("2d");
+    const ctx = document.getElementById("trendChart").getContext("2d");//Grabs the 2D drawing paintbrush
     if (chartInstance) chartInstance.destroy();
 
     chartInstance = new Chart(ctx, {
@@ -420,7 +420,7 @@ async function loadHistoricalChart(symbol, type) {
           borderColor: lineColor,
           backgroundColor: isProfit ? "rgba(22, 131, 74, 0.1)" : "rgba(209, 67, 67, 0.1)",
           borderWidth: 2,
-          fill: true,
+          fill: true,//adds the transparent green/red glow
           tension: 0.3,
           pointRadius: 2
         }]
@@ -443,10 +443,10 @@ async function loadHistoricalChart(symbol, type) {
       }],
       options: {
         responsive: true,
-        maintainAspectRatio: false,
-        interaction: { mode: "index", intersect: false, axis: "x" },
+        maintainAspectRatio: false,//lets the chart stretch cleanly to fit Bootstrap's ratio-16x9
+        interaction: { mode: "index", intersect: false, axis: "x" },//you don't have to aim your cursor directly on a tiny dot
         plugins: {
-          legend: { display: false },
+          legend: { display:false },
           tooltip: { mode: "index", intersect: false }
         },
         onHover(event, activeElements, chart) {
@@ -459,7 +459,7 @@ async function loadHistoricalChart(symbol, type) {
           chart.draw();
         },
         scales: {
-          x: { ticks: { color: "#68786d", maxTicksLimit: 7 }, grid: { display: false } },
+          x: { ticks: { color: "#68786d", maxTicksLimit: 7 }, grid: { display: true } },
           y: { ticks: { color: "#68786d" }, grid: { color: "#e3ebe5" } }
         }
       }
